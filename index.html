@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Moonmrak — Orquestrador de Busca OSINT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: #05070a;
+        color: #d6e6ff;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: auto;
+        padding: 30px;
+    }
+
+    h1 {
+        color: #00bfff;
+        text-align: center;
+        letter-spacing: 2px;
+    }
+
+    h2 {
+        color: #00bfff;
+        margin-top: 40px;
+    }
+
+    p {
+        line-height: 1.6;
+        opacity: 0.9;
+    }
+
+    .card {
+        background-color: #0b1220;
+        border: 1px solid #00bfff33;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    label {
+        display: block;
+        margin-top: 15px;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #8fd4ff;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 5px;
+        border: none;
+        background-color: #111a2e;
+        color: #ffffff;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 5px;
+        background-color: #00bfff;
+        color: #000;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #009acd;
+    }
+
+    .engines button {
+        margin-right: 10px;
+        margin-top: 10px;
+        background-color: #0b3a5a;
+        color: #8fd4ff;
+    }
+
+    footer {
+        margin-top: 60px;
+        text-align: center;
+        font-size: 0.9em;
+        opacity: 0.6;
+    }
+
+    .warning {
+        font-size: 0.85em;
+        opacity: 0.7;
+        margin-top: 15px;
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>MOONMRAK</h1>
+    <p style="text-align:center;">
+        Orquestrador de Busca OSINT<br>
+        Ferramenta para estruturar pesquisas abertas, reduzir ruído informacional
+        e apoiar decisões em cenários reais.
+    </p>
+
+    <div class="card">
+        <h2>Como funciona</h2>
+        <p>
+            O Moonmrak não coleta dados, não armazena informações e não executa buscas internas.
+            Ele organiza e estrutura pesquisas avançadas em múltiplos mecanismos públicos,
+            permitindo que o operador visualize diferentes perspectivas sobre o mesmo tema.
+        </p>
+        <p>
+            O objetivo é forçar o pensamento estruturado, ampliar fontes e reduzir vieses
+            comuns em buscas simples.
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>Configuração da busca</h2>
+
+        <label>Modo de operação</label>
+        <select id="mode">
+            <option value="quick">Modo Rápido (crise / decisão imediata)</option>
+            <option value="analysis">Modo Analítico (OSINT aprofundado)</option>
+        </select>
+
+        <label>Intenção da busca</label>
+        <select id="intent">
+            <option value="">Selecione</option>
+            <option value="pessoa">Pessoa</option>
+            <option value="empresa">Empresa / Organização</option>
+            <option value="dominio">Domínio / Site</option>
+            <option value="evento">Evento / Incidente</option>
+            <option value="documento">Documento / Relatório</option>
+            <option value="pesquisa">Pesquisa científica</option>
+            <option value="narrativa">Verificação de narrativa</option>
+        </select>
+
+        <label>Dado principal</label>
+        <input type="text" id="query" placeholder="Nome, termo ou domínio">
+
+        <button onclick="runSearch()">Executar busca</button>
+
+        <div id="engines" class="engines" style="display:none;">
+            <h3>Motores de busca</h3>
+            <button onclick="openEngine('google')">Google</button>
+            <button onclick="openEngine('news')">Google News</button>
+            <button onclick="openEngine('scholar')">Google Scholar</button>
+            <button onclick="openEngine('bing')">Bing</button>
+            <button onclick="openEngine('duck')">DuckDuckGo</button>
+        </div>
+
+        <p class="warning">
+            Nenhuma informação é armazenada. Nenhum log é mantido.
+            Todas as buscas utilizam mecanismos públicos.
+        </p>
+    </div>
+
+    <footer>
+    Ferramenta criada por <strong>Skymrak</strong><br>
+    Uso sob responsabilidade do operador<br><br>
+
+    <a href="manual.html" target="_blank" style="color:#00bfff; text-decoration:none;">
+        Manual Operacional
+    </a>
+</footer>
+
+</div>
+
+<script>
+    let finalQuery = "";
+
+    function buildQuery() {
+        const intent = document.getElementById("intent").value;
+        const q = document.getElementById("query").value.trim();
+
+        if (!q) {
+            alert("Digite o dado principal.");
+            return null;
+        }
+
+        switch (intent) {
+            case "pessoa":
+                return `"${q}"`;
+            case "empresa":
+                return `"${q}" site:.com OR site:.org`;
+            case "dominio":
+                return `site:${q}`;
+            case "evento":
+                return `"${q}" incidente OR relatório`;
+            case "documento":
+                return `"${q}" filetype:pdf`;
+            case "pesquisa":
+                return `"${q}" pesquisa estudo`;
+            case "narrativa":
+                return `"${q}" análise OR opinião`;
+            default:
+                return q;
+        }
+    }
+
+    function runSearch() {
+        const mode = document.getElementById("mode").value;
+        finalQuery = buildQuery();
+        if (!finalQuery) return;
+
+        if (mode === "quick") {
+            openAll();
+        } else {
+            document.getElementById("engines").style.display = "block";
+        }
+    }
+
+    function openAll() {
+        openEngine('google');
+        openEngine('news');
+        openEngine('bing');
+        openEngine('duck');
+    }
+
+    function openEngine(engine) {
+        let url = "";
+        const q = encodeURIComponent(finalQuery);
+
+        switch (engine) {
+            case "google":
+                url = `https://www.google.com/search?q=${q}`;
+                break;
+            case "news":
+                url = `https://news.google.com/search?q=${q}`;
+                break;
+            case "scholar":
+                url = `https://scholar.google.com/scholar?q=${q}`;
+                break;
+            case "bing":
+                url = `https://www.bing.com/search?q=${q}`;
+                break;
+            case "duck":
+                url = `https://duckduckgo.com/?q=${q}`;
+                break;
+        }
+
+        window.open(url, "_blank");
+    }
+</script>
+
+</body>
+</html>
